@@ -1,0 +1,110 @@
+/* VOICE   clinical, calm: a science desk graphic, not a product page
+   IDEA    an atlas plate: one big map, a printed colour scale, a dated caption
+   PICTURE the animated map itself, full width, ~50% of the first screen
+   COLOUR  white paper, black ink, map colours carry everything; one blue for lines
+   TYPE    Source Serif 4 headline, Inter for everything else
+   LAYOUT  headline, variable tabs, map + scale + player, then the time series */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#10171b);
+  --panel:light-dark(#f4f6f7,#172127);
+  --ink:light-dark(#121212,#eceff1);
+  --ink2:light-dark(#5c6469,#9aa5ab);
+  --rule:light-dark(#dfe3e5,#2b363c);
+  --grid:light-dark(#e7e7e7,#2a3338);
+  --axis:light-dark(#c2c2c2,#4a555b);
+  --series:light-dark(#257de0,#338ced);
+  --land:light-dark(#d3d6d8,#3a4248);
+  --mid:light-dark(#efefef,#383838);
+  --mapbg:light-dark(#ffffff,#10171b);
+  --demo:light-dark(#8a4b00,#f2b866);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2{margin:0;font-weight:600}
+a{color:inherit}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.band>*{max-width:1240px;margin-inline:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:focus-visible{outline:2px solid var(--series);outline-offset:2px}
+
+/* header */
+.head{padding-bottom:8px}
+.byline{margin:0 0 6px;color:var(--ink2);font-size:14px}
+.byline a{text-decoration-color:var(--axis);text-underline-offset:3px}
+h1{font:600 clamp(30px,4.2vw,48px)/1.05 "Source Serif 4",Georgia,serif;text-wrap:balance;letter-spacing:-.01em}
+.sub{margin:10px 0 0;color:var(--ink2);max-width:70ch}
+.demo{margin:12px 0 0;font-size:14px;color:var(--demo)}
+.demo::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:8px;vertical-align:1px}
+
+/* variable tabs */
+.main{padding-top:12px}
+.vars{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.vars button{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.vars button:hover{background:var(--panel)}
+.vars button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* map */
+.maphead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+.maphead h2,.tscard h2{font-size:22px;line-height:1.2}
+.vdesc{margin:4px 0 0;color:var(--ink2);font-size:15px;max-width:70ch}
+.date{font:600 clamp(24px,3vw,34px)/1 "Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig{position:relative}
+.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.map{aspect-ratio:2.05/1;min-height:200px;cursor:crosshair;touch-action:manipulation}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink2);font-size:15px;background:var(--panel)}
+.loading[hidden]{display:none}
+.tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:6px 9px;font-size:13px;line-height:1.35;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.12);z-index:2}
+.tip b{font-size:15px;font-variant-numeric:tabular-nums}
+
+/* colour scale */
+.cbar{margin:10px 0 0 var(--padL,34px);max-width:560px}
+.cbar-track{height:12px;position:relative;border-radius:2px;overflow:hidden}
+.cbar-track canvas{width:100%;height:100%;display:block}
+.cbar-ticks{position:relative;height:20px;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.cbar-ticks span{position:absolute;top:3px;transform:translateX(-50%);white-space:nowrap}
+.cbar-ticks span::before{content:"";position:absolute;left:50%;top:-6px;height:5px;border-left:1px solid var(--axis)}
+.cbar-ticks span.first{transform:none}.cbar-ticks span.first::before{left:0}
+.cbar-ticks span.last{transform:translateX(-100%)}.cbar-ticks span.last::before{left:auto;right:0}
+.cbar-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin-top:2px}
+.land i{display:inline-block;width:12px;height:12px;background:var(--land);border-radius:2px;margin-right:6px;vertical-align:-2px}
+
+/* player */
+.player{display:flex;align-items:center;gap:14px;margin-top:16px;flex-wrap:wrap}
+.play{width:48px;height:48px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);display:grid;place-items:center;cursor:pointer;flex:none}
+.play svg{width:22px;height:22px;fill:currentColor}
+#slider{flex:1 1 240px;accent-color:var(--ink);height:44px;cursor:pointer}
+.speed{font-size:14px;color:var(--ink2);display:flex;align-items:center;gap:8px}
+select,.ghost{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.ghost:hover{background:var(--panel)}
+.hint{font-size:13px;color:var(--ink2);margin:8px 0 0}
+@media (max-width:600px){.hint{display:none}.speed{font-size:0;gap:0}}
+
+/* time series */
+.tscard{margin-top:clamp(28px,4vw,48px);padding-top:clamp(20px,3vw,32px);border-top:1px solid var(--rule)}
+.ts{height:260px;margin-top:12px}
+.tbl{margin-top:12px;font-size:14px}
+.tbl summary{cursor:pointer;color:var(--ink2);min-height:32px}
+.scroll{overflow-x:auto;max-height:320px}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:260px}
+th,td{padding:5px 14px 5px 0;border-bottom:1px solid var(--rule);text-align:left}
+td.n,th.n{text-align:right}
+.ts .grid{stroke:var(--grid)}
+.ts .axis{stroke:var(--axis)}
+.ts text{fill:var(--ink2);font-size:12px;font-family:Inter,system-ui,sans-serif}
+.ts .line{fill:none;stroke:var(--series);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ts .now{stroke:var(--ink);stroke-width:1;stroke-dasharray:3 3}
+.ts .dot{fill:var(--series);stroke:var(--bg);stroke-width:2}
+.ts .cross{stroke:var(--ink2);stroke-width:1}
+.ts .empty{fill:var(--ink2);font-size:14px}
+
+/* about + footer */
+.about{background:var(--panel);margin-top:clamp(28px,4vw,48px)}
+.aboutin{max-width:1240px}
+.about h2{font-size:20px;margin-bottom:8px}
+.about p{max-width:70ch;margin:0}
+.foot{font-size:13px;color:var(--ink2);padding-top:16px}
+.foot p{margin:0 auto}

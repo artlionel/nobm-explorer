@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ocean model explorer</title>
+<meta name="claude:search" content="An interactive atlas page for ocean biogeochemical model output. Visitors pick a variable such as chlorophyll or sea surface temperature, animate monthly global maps with a play button and time slider, and click the ocean to see a time series at that point. It looks like a clean science-desk graphic: a large world map with a colour scale under a serif headline.">
+<meta name="description" content="Interactive global maps and time series of ocean biogeochemical model output.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="band head"><div>
+  <p class="byline" id="byline"></p>
+  <h1 id="title">Ocean model explorer</h1>
+  <p class="sub" id="subtitle"></p>
+  <p class="demo" id="demo" hidden>Demo data: these fields are synthetic placeholders, not model output.</p>
+</div></header>
+
+<main class="band main">
+  <nav class="vars" id="vars" aria-label="Variable"></nav>
+
+  <section class="mapcard" aria-label="Map">
+    <div class="maphead">
+      <div>
+        <h2 id="varname">Loading…</h2>
+        <p class="vdesc" id="vdesc"></p>
+      </div>
+      <div class="date" id="date" aria-live="polite"></div>
+    </div>
+    <div class="fig map" id="mapfig">
+      <canvas id="map" aria-label="Global map of the selected variable"></canvas>
+      <div class="tip" id="tip" hidden></div>
+      <div class="loading" id="loading">Loading data…</div>
+    </div>
+    <div class="cbar">
+      <div class="cbar-track"><canvas id="cbar"></canvas></div>
+      <div class="cbar-ticks" id="cticks"></div>
+      <div class="cbar-foot"><span id="units"></span><span class="land"><i></i>Land or no data</span></div>
+    </div>
+    <div class="player">
+      <button class="play" id="play" type="button" aria-label="Play animation">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path id="playicon" d="M7 4.5v15l12-7.5z"/></svg>
+      </button>
+      <input type="range" id="slider" min="0" max="0" value="0" aria-label="Time step">
+      <label class="speed">Speed
+        <select id="speed">
+          <option value="2">Slow</option>
+          <option value="4" selected>Normal</option>
+          <option value="8">Fast</option>
+        </select>
+      </label>
+      <button class="ghost" id="center" type="button">Center: Pacific</button>
+    </div>
+    <p class="hint">Click or tap the ocean to plot a time series. Keys: space plays, ← → step.</p>
+  </section>
+
+  <section class="tscard" aria-label="Time series">
+    <h2 id="tstitle">Time series</h2>
+    <p class="vdesc" id="tssub"></p>
+    <div class="fig ts" id="tsfig"><svg id="ts" role="img" aria-label="Time series at the selected point"></svg></div>
+    <details class="tbl">
+      <summary>Show values as a table</summary>
+      <div class="scroll"><table id="tstable"></table></div>
+    </details>
+  </section>
+</main>
+
+<section class="band about">
+  <div class="aboutin">
+    <h2>About the model output</h2>
+    <p id="about"></p>
+  </div>
+</section>
+
+<footer class="band foot">
+  <p id="foot"></p>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

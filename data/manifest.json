@@ -1,0 +1,120 @@
+{
+ "site": {
+  "title": "Ocean Biogeochemical Model Explorer",
+  "subtitle": "Monthly global fields. Press play to animate; click the ocean for a time series.",
+  "author": "Lionel Arteaga",
+  "author_url": "https://science.gsfc.nasa.gov/sci/bio/lionel.arteagaquintero",
+  "about": "This page displays monthly global fields from an ocean biogeochemical model. Replace this paragraph with a description of the run: forcing, period, resolution, and how to cite it.",
+  "center_lon": -160,
+  "default_point": [
+   0.5,
+   -125.5
+  ],
+  "demo": true
+ },
+ "grid": {
+  "lon0": -179.5,
+  "dlon": 1.0,
+  "nlon": 360,
+  "lat0": 89.5,
+  "dlat": 1.0,
+  "nlat": 180
+ },
+ "times": [
+  "Jan 2025",
+  "Feb 2025",
+  "Mar 2025",
+  "Apr 2025",
+  "May 2025",
+  "Jun 2025",
+  "Jul 2025",
+  "Aug 2025",
+  "Sep 2025",
+  "Oct 2025",
+  "Nov 2025",
+  "Dec 2025",
+  "Jan 2026",
+  "Feb 2026",
+  "Mar 2026",
+  "Apr 2026",
+  "May 2026",
+  "Jun 2026",
+  "Jul 2026",
+  "Aug 2026",
+  "Sep 2026",
+  "Oct 2026",
+  "Nov 2026",
+  "Dec 2026"
+ ],
+ "variables": [
+  {
+   "id": "chl",
+   "name": "Surface chlorophyll",
+   "units": "mg m\u207b\u00b3",
+   "description": "Total chlorophyll concentration in the surface layer (log scale).",
+   "file": "chl.json",
+   "scale": "log",
+   "vmin": 0.02,
+   "vmax": 10.0,
+   "colormap": "greens",
+   "encoding": {
+    "bits": 8,
+    "missing": 255,
+    "emin": -1.6989700043360187,
+    "emax": 1.0
+   }
+  },
+  {
+   "id": "sst",
+   "name": "Sea surface temperature",
+   "units": "\u00b0C",
+   "description": "Temperature of the upper model layer.",
+   "file": "sst.json",
+   "scale": "linear",
+   "vmin": -2.0,
+   "vmax": 31.0,
+   "colormap": "thermal",
+   "encoding": {
+    "bits": 8,
+    "missing": 255,
+    "emin": -2.0,
+    "emax": 31.0
+   }
+  },
+  {
+   "id": "sst_anom",
+   "name": "SST anomaly",
+   "units": "\u00b0C",
+   "description": "Departure from the monthly climatology. Marine heatwaves show as warm patches.",
+   "file": "sst_anom.json",
+   "scale": "linear",
+   "vmin": -3.0,
+   "vmax": 3.0,
+   "colormap": "diverging",
+   "encoding": {
+    "bits": 8,
+    "missing": 255,
+    "emin": -3.0,
+    "emax": 3.0
+   },
+   "diverging_center": 0.0
+  },
+  {
+   "id": "diatoms",
+   "name": "Diatom fraction",
+   "units": "% of chlorophyll",
+   "description": "Share of total chlorophyll attributed to diatoms (a phytoplankton functional type).",
+   "file": "diatoms.json",
+   "scale": "linear",
+   "vmin": 0.0,
+   "vmax": 90.0,
+   "colormap": "blues",
+   "encoding": {
+    "bits": 8,
+    "missing": 255,
+    "emin": 0.0,
+    "emax": 90.0
+   }
+  }
+ ]
+}
