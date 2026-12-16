@@ -12,6 +12,7 @@ const RAMPS = {
   oranges: ['#fde6d2','#fbc79f','#f7a26b','#ef7a3c','#dc5520','#b83c14','#8c2a0e','#5e1b08'],
   thermal: ['#042333','#2c3395','#744992','#b15f82','#eb7958','#fbb43d','#e8fa5b'],
   viridis: ['#440154','#46327e','#365c8d','#277f8e','#1fa187','#4ac16d','#a0da39','#fde725'],
+  parula:  ['#352a87','#0f5cdd','#1481d6','#06a4ca','#2eb7a4','#87bf77','#d1bb59','#fec832','#f9fb0e'],
 };
 const DIV_LO = ['#0e3d7e','#1b64be','#519ced','#b6d5f8'];
 const DIV_HI = ['#f6c1c1','#ef7f80','#d93b3c','#9a1c1d'];
