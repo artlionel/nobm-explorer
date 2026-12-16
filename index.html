@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ocean model explorer</title>
-<meta name="claude:search" content="An interactive atlas page for ocean biogeochemical model output. Visitors pick a variable such as chlorophyll or sea surface temperature, animate monthly global maps with a play button and time slider, and click the ocean to see a time series at that point. It looks like a clean science-desk graphic: a large world map with a colour scale under a serif headline.">
+<meta name="claude:search" content="An interactive atlas page for ocean biogeochemical model output. Two global maps sit side by side, a field and its anomaly, with buttons to switch between chlorophyll and net primary production; both animate together with one play button and time slider. Clicking the ocean plots time series at that point, and regional means such as Niño 3.4 appear below. It looks like a clean science-desk graphic with a serif headline and colour scales under each map.">
 <meta name="description" content="Interactive global maps and time series of ocean biogeochemical model output.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,58 +15,46 @@
 
 <header class="band head"><div>
   <p class="byline" id="byline"></p>
-  <h1 id="title">Ocean model explorer</h1>
-  <p class="sub" id="subtitle"></p>
+  <h1 id="title">NASA Ocean Biogeochemical Model explorer: El Niño 2026/27</h1>
+  <div class="sub" id="subtitle"></div>
   <p class="demo" id="demo" hidden>Demo data: these fields are synthetic placeholders, not model output.</p>
 </div></header>
 
 <main class="band main">
-  <nav class="vars" id="vars" aria-label="Variable"></nav>
+  <div class="player">
+    <button class="play" id="play" type="button" aria-label="Play animation">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path id="playicon" d="M7 4.5v15l12-7.5z"/></svg>
+    </button>
+    <div class="date"><span id="date">Loading…</span><span class="fc" id="fc" hidden>Forecast</span></div>
+    <input type="range" id="slider" min="0" max="0" value="0" aria-label="Time step">
+    <label class="speed">Speed
+      <select id="speed">
+        <option value="2">Slow</option>
+        <option value="4" selected>Normal</option>
+        <option value="8">Fast</option>
+      </select>
+    </label>
+    <button class="ghost" id="center" type="button">Center on Atlantic</button>
+  </div>
 
-  <section class="mapcard" aria-label="Map">
-    <div class="maphead">
-      <div>
-        <h2 id="varname">Loading…</h2>
-        <p class="vdesc" id="vdesc"></p>
-      </div>
-      <div class="date" id="date" aria-live="polite"></div>
-    </div>
-    <div class="fig map" id="mapfig">
-      <canvas id="map" aria-label="Global map of the selected variable"></canvas>
-      <div class="tip" id="tip" hidden></div>
-      <div class="loading" id="loading">Loading data…</div>
-    </div>
-    <div class="cbar">
-      <div class="cbar-track"><canvas id="cbar"></canvas></div>
-      <div class="cbar-ticks" id="cticks"></div>
-      <div class="cbar-foot"><span id="units"></span><span class="land"><i></i>Land or no data</span></div>
-    </div>
-    <div class="player">
-      <button class="play" id="play" type="button" aria-label="Play animation">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path id="playicon" d="M7 4.5v15l12-7.5z"/></svg>
-      </button>
-      <input type="range" id="slider" min="0" max="0" value="0" aria-label="Time step">
-      <label class="speed">Speed
-        <select id="speed">
-          <option value="2">Slow</option>
-          <option value="4" selected>Normal</option>
-          <option value="8">Fast</option>
-        </select>
-      </label>
-      <button class="ghost" id="center" type="button">Center: Pacific</button>
-    </div>
-    <p class="hint">Click or tap the ocean to plot a time series. Keys: space plays, ← → step.</p>
-  </section>
+  <div class="choosers">
+    <nav class="sets" id="sets" aria-label="Map variable" hidden></nav>
+    <nav class="sets modes" id="modes" aria-label="Anomaly units" hidden></nav>
+  </div>
+  <div class="maps" id="maps"></div>
+  <p class="hint">Hover either map to compare values; click the ocean to plot time series. Keys: space plays, ← → step.</p>
 
   <section class="tscard" aria-label="Time series">
     <h2 id="tstitle">Time series</h2>
     <p class="vdesc" id="tssub"></p>
-    <div class="fig ts" id="tsfig"><svg id="ts" role="img" aria-label="Time series at the selected point"></svg></div>
+    <div id="tsplots"></div>
     <details class="tbl">
       <summary>Show values as a table</summary>
       <div class="scroll"><table id="tstable"></table></div>
     </details>
   </section>
+
+  <div id="regions"></div>
 </main>
 
 <section class="band about">

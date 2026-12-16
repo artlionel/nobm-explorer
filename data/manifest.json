@@ -1,16 +1,111 @@
 {
  "site": {
-  "title": "Ocean Biogeochemical Model Explorer",
-  "subtitle": "Monthly global fields. Press play to animate; click the ocean for a time series.",
-  "author": "Lionel Arteaga",
-  "author_url": "https://science.gsfc.nasa.gov/sci/bio/lionel.arteagaquintero",
+  "title": "NASA Ocean Biogeochemical Model explorer: El Niño 2026/27",
+  "subtitle": "Explore monthly global fields from GEOS-NOBM (NASA Ocean Biogeochemical Model). The biogeochemical model is informed by GiOcean (GEOS-S2S3 Weakly Coupled Atmosphere-Ocean Reanalysis) during January–October 2026. Forecasts based on S2S3 start in November 2026 and run through June 2027.\nChoose chlorophyll or net primary production, press play to animate, and click the map for ocean time series.",
+  "authors": [
+   {
+    "name": "Lionel Arteaga",
+    "url": "https://science.gsfc.nasa.gov/sci/bio/lionel.arteagaquintero"
+   },
+   {
+    "name": "Michael Mehari",
+    "url": "https://science.gsfc.nasa.gov/sci/bio/michael.f.mehari"
+   }
+  ],
   "about": "Bias-corrected GEOS-NOBM surface chlorophyll: expt_02_nrt (PACE-assimilated) through Oct 2026, then the ensemble-mean forecast (ens00p/ens01p/ens06p) through Jun 2027. Bias correction fit against PACE OCI over Jan 2025-Aug 2026 (log-ratio, per grid cell, by calendar month).",
   "center_lon": -160,
   "default_point": [
    0.5,
    -125.5
   ],
-  "demo": false
+  "demo": false,
+  "forecast_start": "Nov 2026",
+  "regions": [
+   {
+    "name": "Niño 3.4",
+    "lat": [
+     -5,
+     5
+    ],
+    "lon": [
+     -170,
+     -120
+    ]
+   }
+  ],
+  "map_sets": [
+   {
+    "id": "chl",
+    "name": "Chlorophyll",
+    "panels": [
+     "chl",
+     {
+      "abs": "chl_anom",
+      "pct": "chl_pctanom"
+     }
+    ],
+    "timeseries": [
+     {
+      "title": "Chlorophyll: model and PACE",
+      "series": [
+       "chl",
+       "pace_chl"
+      ]
+     },
+     {
+      "title": "Chlorophyll anomaly",
+      "series": [
+       {
+        "abs": "chl_anom",
+        "pct": "chl_pctanom"
+       },
+       {
+        "abs": "pace_chl_anom",
+        "pct": "pace_chl_pctanom"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "npp",
+    "name": "Net primary production",
+    "panels": [
+     "npp",
+     {
+      "abs": "npp_anom",
+      "pct": "npp_pctanom"
+     }
+    ],
+    "timeseries": [
+     {
+      "title": "Net primary production",
+      "series": [
+       "npp"
+      ]
+     },
+     {
+      "title": "NPP anomaly",
+      "series": [
+       {
+        "abs": "npp_anom",
+        "pct": "npp_pctanom"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "anomaly_modes": [
+   {
+    "id": "abs",
+    "name": "Absolute"
+   },
+   {
+    "id": "pct",
+    "name": "Percent"
+   }
+  ]
  },
  "grid": {
   "lon0": -180.0,
@@ -45,7 +140,7 @@
    "id": "chl",
    "name": "Surface chlorophyll (bias-corrected)",
    "units": "mg m⁻³",
-   "description": "Bias-corrected total surface chlorophyll (log scale). Jan-Oct 2026: expt_02_nrt. Nov 2026-Jun 2027: ensemble mean of ens00p/ens01p/ens06p forecasts.",
+   "description": "Bias-corrected surface chlorophyll (mg m⁻³). Jan–Oct 2026: reanalysis. Nov 2026–Jun 2027: ensemble mean of three forecasts.",
    "file": "chl.json",
    "scale": "log",
    "vmin": 0.02,
@@ -56,7 +151,167 @@
     "missing": 255,
     "emin": -1.6989700043360187,
     "emax": 1.0
-   }
+   },
+   "short_name": "Model",
+   "tip_name": "Chlorophyll"
+  },
+  {
+   "id": "chl_anom",
+   "name": "Chlorophyll anomaly (vs MODIS climatology)",
+   "units": "mg m⁻³",
+   "description": "Bias-corrected surface chlorophyll minus the MODIS 2002-2026 monthly climatology for the matching calendar month. Red = above climatology, blue = below.",
+   "file": "chl_anom.json",
+   "scale": "linear",
+   "vmin": -0.5,
+   "vmax": 0.5,
+   "colormap": "diverging",
+   "diverging_center": 0.0,
+   "encoding": {
+    "bits": 8,
+    "missing": 255,
+    "emin": -0.5,
+    "emax": 0.5
+   },
+   "short_name": "Model",
+   "tip_name": "Anomaly"
+  },
+  {
+   "id": "npp",
+   "name": "Net primary productivity (bias-corrected, capped)",
+   "units": "mg C m⁻² d⁻¹",
+   "description": "Depth-integrated total NPP (sum of 6 phytoplankton groups), with chlorophyll's expt_02 bias-correction factor applied as a test and capped at 5000 mg C m⁻² d⁻¹. Jan-Oct 2026: expt_02_nrt. Nov 2026-Jun 2027: ensemble mean of ens00p/ens01p/ens06p forecasts.",
+   "file": "npp.json",
+   "scale": "linear",
+   "vmin": 0.0,
+   "vmax": 1000.0,
+   "colormap": "parula",
+   "encoding": {
+    "bits": 8,
+    "missing": 255,
+    "emin": 0.0,
+    "emax": 1000.0
+   },
+   "short_name": "NPP",
+   "tip_name": "NPP"
+  },
+  {
+   "id": "npp_anom",
+   "name": "NPP anomaly (vs model climatology)",
+   "units": "mg C m⁻² d⁻¹",
+   "description": "Bias-corrected/capped NPP minus the datm_obio_long_01 66-year monthly climatology for the matching calendar month. Red = above climatology, blue = below.",
+   "file": "npp_anom.json",
+   "scale": "linear",
+   "vmin": -400.0,
+   "vmax": 400.0,
+   "colormap": "diverging",
+   "diverging_center": 0.0,
+   "encoding": {
+    "bits": 8,
+    "missing": 255,
+    "emin": -400.0,
+    "emax": 400.0
+   },
+   "short_name": "NPP anomaly",
+   "tip_name": "Anomaly"
+  },
+  {
+   "id": "pace_chl",
+   "name": "PACE observed chlorophyll",
+   "units": "mg m⁻³",
+   "description": "Real PACE OCI satellite surface chlorophyll (log scale), regridded onto the native model grid. Only Jan-Aug 2026 are available (PACE's own record ends Aug 2026 as of this product); Sep 2026-Jun 2027 show no data.",
+   "file": "pace_chl.json",
+   "scale": "log",
+   "vmin": 0.02,
+   "vmax": 10.0,
+   "colormap": "parula",
+   "encoding": {
+    "bits": 8,
+    "missing": 255,
+    "emin": -1.6989700043360187,
+    "emax": 1.0
+   },
+   "short_name": "PACE",
+   "tip_name": "PACE chlorophyll"
+  },
+  {
+   "id": "pace_chl_anom",
+   "name": "PACE chlorophyll anomaly (vs MODIS climatology)",
+   "units": "mg m⁻³",
+   "description": "Real PACE OCI chlorophyll minus the same MODIS 2002-2026 monthly climatology used for the model's chl_anom, for direct observed-vs-climatology comparison. Only Jan-Aug 2026 are available (matches pace_chl's coverage); Sep 2026-Jun 2027 show no data.",
+   "file": "pace_chl_anom.json",
+   "scale": "linear",
+   "vmin": -0.5,
+   "vmax": 0.5,
+   "colormap": "diverging",
+   "diverging_center": 0.0,
+   "encoding": {
+    "bits": 8,
+    "missing": 255,
+    "emin": -0.5,
+    "emax": 0.5
+   },
+   "short_name": "PACE",
+   "tip_name": "PACE anomaly"
+  },
+  {
+   "id": "chl_pctanom",
+   "name": "Chlorophyll anomaly (% vs MODIS climatology)",
+   "units": "%",
+   "description": "Percent change of bias-corrected chlorophyll relative to the MODIS monthly climatology for the matching calendar month: (model - climatology) / climatology x 100. Cells where the climatology is below 0.01 mg/m3 are masked (percent change not meaningful near zero).",
+   "file": "chl_pctanom.json",
+   "scale": "linear",
+   "vmin": -100.0,
+   "vmax": 100.0,
+   "colormap": "diverging",
+   "diverging_center": 0.0,
+   "encoding": {
+    "bits": 8,
+    "missing": 255,
+    "emin": -100.0,
+    "emax": 100.0
+   },
+   "short_name": "Model",
+   "tip_name": "Anomaly"
+  },
+  {
+   "id": "npp_pctanom",
+   "name": "NPP anomaly (% vs model climatology)",
+   "units": "%",
+   "description": "Percent change of bias-corrected/capped NPP relative to the datm_obio_long_01 66-year climatology for the matching calendar month. Cells where the climatology is below 10 mg C m-2 d-1 are masked.",
+   "file": "npp_pctanom.json",
+   "scale": "linear",
+   "vmin": -100.0,
+   "vmax": 100.0,
+   "colormap": "diverging",
+   "diverging_center": 0.0,
+   "encoding": {
+    "bits": 8,
+    "missing": 255,
+    "emin": -100.0,
+    "emax": 100.0
+   },
+   "short_name": "NPP anomaly",
+   "tip_name": "Anomaly"
+  },
+  {
+   "id": "pace_chl_pctanom",
+   "name": "PACE chlorophyll anomaly (% vs MODIS climatology)",
+   "units": "%",
+   "description": "Percent change of real PACE OCI chlorophyll relative to the same MODIS monthly climatology used for chl_pctanom. Only Jan-Aug 2026 are available; Sep 2026-Jun 2027 show no data.",
+   "file": "pace_chl_pctanom.json",
+   "scale": "linear",
+   "vmin": -75.0,
+   "vmax": 75.0,
+   "colormap": "diverging",
+   "diverging_center": 0.0,
+   "encoding": {
+    "bits": 8,
+    "missing": 255,
+    "emin": -75.0,
+    "emax": 75.0
+   },
+   "short_name": "PACE",
+   "tip_name": "PACE anomaly"
   }
  ]
 }
