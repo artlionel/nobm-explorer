@@ -16,6 +16,7 @@
   --series:light-dark(#257de0,#338ced);
   --series2:light-dark(#f47230,#e76624);
   --series3:light-dark(#00b894,#00a888);
+  --series4:light-dark(#8a5cd6,#a37ef0);
   --land:light-dark(#d3d6d8,#3a4248);
   --mid:light-dark(#efefef,#383838);
   --mapbg:light-dark(#ffffff,#10171b);
@@ -144,3 +145,23 @@ td.n,th.n{text-align:right}
 .sw.s3{border-top-color:var(--series3)}
 .ts .line.s3{stroke:var(--series3)}
 .ts .dot.s3{fill:var(--series3)}
+.sw.s4{border-top-color:var(--series4)}
+.ts .line.s4{stroke:var(--series4)}
+.ts .dot.s4{fill:var(--series4)}
+/* regional summary bars */
+.sumgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 36px;margin-top:14px}
+@media (max-width:760px){.sumgrid{grid-template-columns:minmax(0,1fr)}}
+.bars{height:280px;margin-top:6px}
+.bars .bar.s1{fill:var(--series)}.bars .bar.s2{fill:var(--series2)}.bars .bar.s3{fill:var(--series3)}.bars .bar.s4{fill:var(--series4)}
+.bars text{fill:var(--ink2);font-size:12px;font-family:Inter,system-ui,sans-serif}
+.bars .barlab{fill:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.bars .plab{fill:var(--ink);font-weight:600;font-size:13px}
+.bars .grid{stroke:var(--grid)}.bars .axis{stroke:var(--axis)}
+.bars .fcband{fill:var(--panel)}.bars .fclab{fill:var(--ink2);font-size:12px}
+.bars .nodata{fill:var(--ink2)}
+.sq{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--series)}
+.sq.s2{background:var(--series2)}.sq.s3{background:var(--series3)}.sq.s4{background:var(--series4)}
+.bars .barlab.sm{font-size:10px}
+.bars .plab.sm{font-size:11px}
+.bars .bar.partial{opacity:.45}
+.bars .partlab{fill:var(--ink2);font-size:11px}

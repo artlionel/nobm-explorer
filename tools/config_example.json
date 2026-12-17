@@ -1,0 +1,58 @@
+{
+  "site": {
+    "title": "NASA Ocean Biogeochemical Model: Global Output",
+    "subtitle": "Monthly fields from NOBM. Press play to animate, click the ocean for a time series.",
+    "authors": [
+      { "name": "Lionel Arteaga", "url": "https://science.gsfc.nasa.gov/sci/bio/lionel.arteagaquintero" },
+      { "name": "Michael Mehari", "url": "https://science.gsfc.nasa.gov/sci/bio/michael.f.mehari" }
+    ],
+    "about": "Replace this with a short description of the model run: forcing, period, resolution, and how to cite it.",
+    "center_lon": -160,
+    "default_point": [0.5, -125.5],
+    "panels": ["chl", "sst_anom"],
+    "forecast_start": "Nov 2026",
+    "regions": [ { "name": "Niño 3.4", "lat": [-5, 5], "lon": [-170, -120] } ],
+    "demo": false
+  },
+  "out_dir": "../data",
+  "coarsen": 1,
+  "time": { "start": "2025-01", "end": "2026-12", "label_format": "%b %Y" },
+  "variables": [
+    {
+      "id": "chl",
+      "file": "/path/to/nobm_monthly.nc",
+      "var": "tchl",
+      "isel": { "depth": 0 },
+      "name": "Surface chlorophyll",
+      "units": "mg m⁻³",
+      "scale": "log",
+      "vmin": 0.02,
+      "vmax": 10,
+      "colormap": "greens",
+      "description": "Total chlorophyll in the surface layer."
+    },
+    {
+      "id": "sst",
+      "file": "/path/to/nobm_monthly.nc",
+      "var": "temp",
+      "isel": { "depth": 0 },
+      "name": "Sea surface temperature",
+      "units": "°C",
+      "scale": "linear",
+      "vmin": -2,
+      "vmax": 31,
+      "colormap": "thermal"
+    },
+    {
+      "id": "sst_anom",
+      "file": "/path/to/nobm_sst_anomaly.nc",
+      "var": "temp_anom",
+      "name": "SST anomaly",
+      "units": "°C",
+      "vmin": -3,
+      "vmax": 3,
+      "colormap": "diverging",
+      "diverging_center": 0
+    }
+  ]
+}

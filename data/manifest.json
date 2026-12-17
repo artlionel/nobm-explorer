@@ -1,7 +1,7 @@
 {
  "site": {
   "title": "NASA Ocean Biogeochemical Model explorer: El Niño 2026/27",
-  "subtitle": "Explore monthly global fields from GEOS-NOBM (NASA Ocean Biogeochemical Model). The biogeochemical model is informed by GiOcean (GEOS-S2S3 Weakly Coupled Atmosphere-Ocean Reanalysis) during January–October 2026. Forecasts based on S2S3 start in November 2026 and run through June 2027.\nChoose chlorophyll or net primary production, press play to animate, and click the map for ocean time series.",
+  "subtitle": "Explore monthly global fields from GEOS-NOBM (Goddard Earth Observing System–NASA Ocean Biogeochemical Model). January–October 2026 (Nowcast), November 2026–June 2027 (Forecast).\nChoose chlorophyll or sea surface temperature, press play to animate, and click the map for ocean time series.",
   "authors": [
    {
     "name": "Lionel Arteaga",
@@ -30,7 +30,20 @@
     "lon": [
      -170,
      -120
-    ]
+    ],
+    "timeseries": false
+   },
+   {
+    "name": "Niño 1+2",
+    "lat": [
+     -10,
+     0
+    ],
+    "lon": [
+     -90,
+     -80
+    ],
+    "timeseries": false
    }
   ],
   "map_sets": [
@@ -46,14 +59,15 @@
     ],
     "timeseries": [
      {
-      "title": "Chlorophyll: model and PACE",
+      "title": "Chlorophyll (model and PACE) and SST",
       "series": [
        "chl",
-       "pace_chl"
+       "pace_chl",
+       "sst"
       ]
      },
      {
-      "title": "Chlorophyll anomaly",
+      "title": "Chlorophyll and SST anomalies",
       "series": [
        {
         "abs": "chl_anom",
@@ -62,34 +76,35 @@
        {
         "abs": "pace_chl_anom",
         "pct": "pace_chl_pctanom"
-       }
+       },
+       "sst_anom"
       ]
      }
     ]
    },
    {
-    "id": "npp",
-    "name": "Net primary production",
+    "id": "sst",
+    "name": "Sea surface temperature",
     "panels": [
-     "npp",
+     "sst",
      {
-      "abs": "npp_anom",
-      "pct": "npp_pctanom"
+      "abs": "sst_anom",
+      "pct": "sst_pctanom"
      }
     ],
     "timeseries": [
      {
-      "title": "Net primary production",
+      "title": "Sea surface temperature",
       "series": [
-       "npp"
+       "sst"
       ]
      },
      {
-      "title": "NPP anomaly",
+      "title": "SST anomaly",
       "series": [
        {
-        "abs": "npp_anom",
-        "pct": "npp_pctanom"
+        "abs": "sst_anom",
+        "pct": "sst_pctanom"
        }
       ]
      }
@@ -104,6 +119,108 @@
    {
     "id": "pct",
     "name": "Percent"
+   }
+  ],
+  "summary": [
+   {
+    "region": "Niño 3.4",
+    "title": "Niño 3.4: chlorophyll anomalies by period",
+    "periods": [
+     {
+      "name": "Early 2026",
+      "from": "Jan 2026",
+      "to": "May 2026",
+      "phase": "Nowcast",
+      "short": "Jan–May"
+     },
+     {
+      "name": "Late 2026",
+      "from": "Jun 2026",
+      "to": "Oct 2026",
+      "phase": "Nowcast",
+      "short": "Jun–Oct"
+     },
+     {
+      "name": "Early forecast",
+      "from": "Nov 2026",
+      "to": "Feb 2027",
+      "phase": "Forecast",
+      "short": "Nov–Feb"
+     },
+     {
+      "name": "Late forecast",
+      "from": "Mar 2027",
+      "to": "Jun 2027",
+      "phase": "Forecast",
+      "short": "Mar–Jun"
+     }
+    ],
+    "charts": [
+     {
+      "title": "Chlorophyll: absolute anomaly",
+      "series": [
+       "chl_anom",
+       "pace_chl_anom"
+      ]
+     },
+     {
+      "title": "Chlorophyll: percent anomaly",
+      "series": [
+       "chl_pctanom",
+       "pace_chl_pctanom"
+      ]
+     }
+    ]
+   },
+   {
+    "region": "Niño 1+2",
+    "title": "Niño 1+2: chlorophyll anomalies by period",
+    "periods": [
+     {
+      "name": "Early 2026",
+      "from": "Jan 2026",
+      "to": "May 2026",
+      "phase": "Nowcast",
+      "short": "Jan–May"
+     },
+     {
+      "name": "Late 2026",
+      "from": "Jun 2026",
+      "to": "Oct 2026",
+      "phase": "Nowcast",
+      "short": "Jun–Oct"
+     },
+     {
+      "name": "Early forecast",
+      "from": "Nov 2026",
+      "to": "Feb 2027",
+      "phase": "Forecast",
+      "short": "Nov–Feb"
+     },
+     {
+      "name": "Late forecast",
+      "from": "Mar 2027",
+      "to": "Jun 2027",
+      "phase": "Forecast",
+      "short": "Mar–Jun"
+     }
+    ],
+    "charts": [
+     {
+      "title": "Chlorophyll: absolute anomaly",
+      "series": [
+       "chl_anom",
+       "pace_chl_anom"
+      ]
+     },
+     {
+      "title": "Chlorophyll: percent anomaly",
+      "series": [
+       "chl_pctanom",
+       "pace_chl_pctanom"
+      ]
+     }
+    ]
    }
   ]
  },
@@ -153,13 +270,14 @@
     "emax": 1.0
    },
    "short_name": "Model",
-   "tip_name": "Chlorophyll"
+   "tip_name": "Chlorophyll",
+   "ts_color": 1
   },
   {
    "id": "chl_anom",
    "name": "Chlorophyll anomaly (vs MODIS climatology)",
    "units": "mg m⁻³",
-   "description": "Bias-corrected surface chlorophyll minus the MODIS 2002-2026 monthly climatology for the matching calendar month. Red = above climatology, blue = below.",
+   "description": "Bias-corrected surface chlorophyll minus the MODIS 2002–2026 monthly climatology for the matching calendar month.",
    "file": "chl_anom.json",
    "scale": "linear",
    "vmin": -0.5,
@@ -173,52 +291,14 @@
     "emax": 0.5
    },
    "short_name": "Model",
-   "tip_name": "Anomaly"
-  },
-  {
-   "id": "npp",
-   "name": "Net primary productivity (bias-corrected, capped)",
-   "units": "mg C m⁻² d⁻¹",
-   "description": "Depth-integrated total NPP (sum of 6 phytoplankton groups), with chlorophyll's expt_02 bias-correction factor applied as a test and capped at 5000 mg C m⁻² d⁻¹. Jan-Oct 2026: expt_02_nrt. Nov 2026-Jun 2027: ensemble mean of ens00p/ens01p/ens06p forecasts.",
-   "file": "npp.json",
-   "scale": "linear",
-   "vmin": 0.0,
-   "vmax": 1000.0,
-   "colormap": "parula",
-   "encoding": {
-    "bits": 8,
-    "missing": 255,
-    "emin": 0.0,
-    "emax": 1000.0
-   },
-   "short_name": "NPP",
-   "tip_name": "NPP"
-  },
-  {
-   "id": "npp_anom",
-   "name": "NPP anomaly (vs model climatology)",
-   "units": "mg C m⁻² d⁻¹",
-   "description": "Bias-corrected/capped NPP minus the datm_obio_long_01 66-year monthly climatology for the matching calendar month. Red = above climatology, blue = below.",
-   "file": "npp_anom.json",
-   "scale": "linear",
-   "vmin": -400.0,
-   "vmax": 400.0,
-   "colormap": "diverging",
-   "diverging_center": 0.0,
-   "encoding": {
-    "bits": 8,
-    "missing": 255,
-    "emin": -400.0,
-    "emax": 400.0
-   },
-   "short_name": "NPP anomaly",
-   "tip_name": "Anomaly"
+   "tip_name": "Anomaly",
+   "ts_color": 1
   },
   {
    "id": "pace_chl",
    "name": "PACE observed chlorophyll",
    "units": "mg m⁻³",
-   "description": "Real PACE OCI satellite surface chlorophyll (log scale), regridded onto the native model grid. Only Jan-Aug 2026 are available (PACE's own record ends Aug 2026 as of this product); Sep 2026-Jun 2027 show no data.",
+   "description": "Real PACE OCI satellite surface chlorophyll (log scale), regridded onto the native model grid. Only Jan-Oct 2026 are available (PACE's own record ends Oct 2026 as of this product); Nov 2026-Jun 2027 show no data.",
    "file": "pace_chl.json",
    "scale": "log",
    "vmin": 0.02,
@@ -231,13 +311,14 @@
     "emax": 1.0
    },
    "short_name": "PACE",
-   "tip_name": "PACE chlorophyll"
+   "tip_name": "PACE chlorophyll",
+   "ts_color": 2
   },
   {
    "id": "pace_chl_anom",
    "name": "PACE chlorophyll anomaly (vs MODIS climatology)",
    "units": "mg m⁻³",
-   "description": "Real PACE OCI chlorophyll minus the same MODIS 2002-2026 monthly climatology used for the model's chl_anom, for direct observed-vs-climatology comparison. Only Jan-Aug 2026 are available (matches pace_chl's coverage); Sep 2026-Jun 2027 show no data.",
+   "description": "Real PACE OCI chlorophyll minus the same MODIS 2002-2026 monthly climatology used for the model's chl_anom, for direct observed-vs-climatology comparison. Only Jan-Oct 2026 are available (matches pace_chl's coverage); Nov 2026-Jun 2027 show no data.",
    "file": "pace_chl_anom.json",
    "scale": "linear",
    "vmin": -0.5,
@@ -251,13 +332,14 @@
     "emax": 0.5
    },
    "short_name": "PACE",
-   "tip_name": "PACE anomaly"
+   "tip_name": "PACE anomaly",
+   "ts_color": 2
   },
   {
    "id": "chl_pctanom",
    "name": "Chlorophyll anomaly (% vs MODIS climatology)",
    "units": "%",
-   "description": "Percent change of bias-corrected chlorophyll relative to the MODIS monthly climatology for the matching calendar month: (model - climatology) / climatology x 100. Cells where the climatology is below 0.01 mg/m3 are masked (percent change not meaningful near zero).",
+   "description": "Percent change of bias-corrected chlorophyll relative to the MODIS monthly climatology for the matching calendar month.",
    "file": "chl_pctanom.json",
    "scale": "linear",
    "vmin": -100.0,
@@ -271,33 +353,14 @@
     "emax": 100.0
    },
    "short_name": "Model",
-   "tip_name": "Anomaly"
-  },
-  {
-   "id": "npp_pctanom",
-   "name": "NPP anomaly (% vs model climatology)",
-   "units": "%",
-   "description": "Percent change of bias-corrected/capped NPP relative to the datm_obio_long_01 66-year climatology for the matching calendar month. Cells where the climatology is below 10 mg C m-2 d-1 are masked.",
-   "file": "npp_pctanom.json",
-   "scale": "linear",
-   "vmin": -100.0,
-   "vmax": 100.0,
-   "colormap": "diverging",
-   "diverging_center": 0.0,
-   "encoding": {
-    "bits": 8,
-    "missing": 255,
-    "emin": -100.0,
-    "emax": 100.0
-   },
-   "short_name": "NPP anomaly",
-   "tip_name": "Anomaly"
+   "tip_name": "Anomaly",
+   "ts_color": 1
   },
   {
    "id": "pace_chl_pctanom",
    "name": "PACE chlorophyll anomaly (% vs MODIS climatology)",
    "units": "%",
-   "description": "Percent change of real PACE OCI chlorophyll relative to the same MODIS monthly climatology used for chl_pctanom. Only Jan-Aug 2026 are available; Sep 2026-Jun 2027 show no data.",
+   "description": "Percent change of real PACE OCI chlorophyll relative to the same MODIS monthly climatology used for chl_pctanom. Only Jan-Oct 2026 are available; Nov 2026-Jun 2027 show no data.",
    "file": "pace_chl_pctanom.json",
    "scale": "linear",
    "vmin": -75.0,
@@ -311,7 +374,132 @@
     "emax": 75.0
    },
    "short_name": "PACE",
-   "tip_name": "PACE anomaly"
+   "tip_name": "PACE anomaly",
+   "ts_color": 2
+  },
+  {
+   "id": "sst",
+   "name": "Sea surface temperature",
+   "units": "°C",
+   "description": "Monthly sea surface temperature. Jan-Oct 2026: expt_01_nrt (same ocean-physics lineage as the chlorophyll nowcast). Nov 2026-Jun 2027: ensemble mean of ens00/ens01/ens06 forecasts.",
+   "file": "sst.json",
+   "scale": "linear",
+   "vmin": -2.0,
+   "vmax": 32.0,
+   "colormap": "thermal",
+   "encoding": {
+    "bits": 8,
+    "missing": 255,
+    "emin": -2.0,
+    "emax": 32.0
+   },
+   "short_name": "SST",
+   "tip_name": "SST",
+   "ts_color": 3
+  },
+  {
+   "id": "sst_anom",
+   "name": "SST anomaly (vs model climatology)",
+   "units": "°C",
+   "description": "Sea surface temperature minus the datm_obio_long_01 66-year monthly climatology for the matching calendar month. Red = above climatology, blue = below.",
+   "file": "sst_anom.json",
+   "scale": "linear",
+   "vmin": -3.0,
+   "vmax": 3.0,
+   "colormap": "diverging",
+   "diverging_center": 0.0,
+   "encoding": {
+    "bits": 8,
+    "missing": 255,
+    "emin": -3.0,
+    "emax": 3.0
+   },
+   "short_name": "SST anomaly",
+   "tip_name": "Anomaly",
+   "ts_color": 3
+  },
+  {
+   "id": "sst_pctanom",
+   "name": "SST anomaly (% vs model climatology)",
+   "units": "%",
+   "description": "Percent change of sea surface temperature relative to the datm_obio_long_01 66-year climatology for the matching calendar month, computed in Kelvin to avoid sign/scale artifacts near 0°C: (SST_K - climatology_K) / climatology_K x 100.",
+   "file": "sst_pctanom.json",
+   "scale": "linear",
+   "vmin": -2.0,
+   "vmax": 2.0,
+   "colormap": "diverging",
+   "diverging_center": 0.0,
+   "encoding": {
+    "bits": 8,
+    "missing": 255,
+    "emin": -2.0,
+    "emax": 2.0
+   },
+   "short_name": "SST anomaly",
+   "tip_name": "Anomaly",
+   "ts_color": 3
+  },
+  {
+   "id": "chl_z1",
+   "name": "Chlorophyll (optical-depth average, bias-corrected)",
+   "units": "mg m⁻³",
+   "description": "Bias-corrected model chlorophyll averaged over the PACE-derived first optical depth z1=1/Kd490 (Kd490=0.0166+0.0773*Chl^0.6715) rather than the model's fixed top layer. Jan-Oct 2026: expt_02_nrt with z1 from real PACE chlorophyll. Nov 2026-Jun 2027: ensemble mean of ens00p/ens01p/ens06p forecasts with z1 from a per-calendar-month Kd490 climatology (PACE 2024-2026). Bias-corrected with the same expt_02 correction factor used for the standard chl product. A separate variable from chl/chl_anom/chl_pctanom, not a replacement.",
+   "file": "chl_z1.json",
+   "scale": "log",
+   "vmin": 0.02,
+   "vmax": 10.0,
+   "colormap": "parula",
+   "encoding": {
+    "bits": 8,
+    "missing": 255,
+    "emin": -1.6989700043360187,
+    "emax": 1.0
+   },
+   "short_name": "Model (z1 avg)",
+   "tip_name": "Chlorophyll",
+   "ts_color": 4
+  },
+  {
+   "id": "chl_z1_anom",
+   "name": "Chlorophyll anomaly, optical-depth average (vs MODIS climatology)",
+   "units": "mg m⁻³",
+   "description": "Optical-depth-averaged bias-corrected chlorophyll minus the MODIS 2002-2026 monthly climatology for the matching calendar month. Red = above climatology, blue = below.",
+   "file": "chl_z1_anom.json",
+   "scale": "linear",
+   "vmin": -0.5,
+   "vmax": 0.5,
+   "colormap": "diverging",
+   "diverging_center": 0.0,
+   "encoding": {
+    "bits": 8,
+    "missing": 255,
+    "emin": -0.5,
+    "emax": 0.5
+   },
+   "short_name": "Model (z1 avg)",
+   "tip_name": "Anomaly",
+   "ts_color": 4
+  },
+  {
+   "id": "chl_z1_pctanom",
+   "name": "Chlorophyll anomaly, optical-depth average (% vs MODIS climatology)",
+   "units": "%",
+   "description": "Percent change of optical-depth-averaged bias-corrected chlorophyll relative to the MODIS monthly climatology for the matching calendar month. Cells where the climatology is below 0.01 mg/m3 are masked.",
+   "file": "chl_z1_pctanom.json",
+   "scale": "linear",
+   "vmin": -100.0,
+   "vmax": 100.0,
+   "colormap": "diverging",
+   "diverging_center": 0.0,
+   "encoding": {
+    "bits": 8,
+    "missing": 255,
+    "emin": -100.0,
+    "emax": 100.0
+   },
+   "short_name": "Model (z1 avg)",
+   "tip_name": "Anomaly",
+   "ts_color": 4
   }
  ]
 }

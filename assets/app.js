@@ -43,7 +43,7 @@ function fromLab([L,a,b]) {
 /* ---------- state ---------- */
 const S = {m: null, t: 0, playing: false, fps: 4, last: 0, center: 0, pacific: -160,
            pt: null, hoverCell: null, data: {}, pending: {}, panels: [], col: {}, fcIndex: -1,
-           groups: [], regions: [], sets: [], setIdx: 0, modes: [], mode: 'abs'};
+           groups: [], regions: [], sets: [], setIdx: 0, modes: [], mode: 'abs', summaries: []};
 
 const probe = document.createElement('i');
 probe.style.display = 'none';
@@ -436,7 +436,8 @@ function series(v) {                       // clicked point, transformed space
 function regionCells(R) {
   if (R.cells) return R.cells;
   const g = S.m.grid, cells = [], [s, n] = R.lat, [w, e] = R.lon;
-  const inLon = lo => { const a = ((lo - w) % 360 + 360) % 360, span = ((e - w) % 360 + 360) % 360; return a <= span + 1e-9; };
+  const full = e - w >= 360 - 1e-9;   // a band right round the globe
+  const inLon = lo => { if (full) return true; const a = ((lo - w) % 360 + 360) % 360, span = ((e - w) % 360 + 360) % 360; return a <= span + 1e-9; };
   for (let j = 0; j < g.nlat; j++) {
     const la = g.lat0 - j * g.dlat;
     if (la < s - 1e-9 || la > n + 1e-9) continue;
@@ -508,6 +509,7 @@ function drawGroup(G) {
 function drawTS() { for (const G of S.groups) drawGroup(G); }
 
 const unitText = v => v.units ? ` (${v.units})` : '';
+const colourOf = (v, k) => 's' + (v.ts_color || k + 1);
 /* y domain + ticks for one series, in transformed space */
 function axisFor(v, ys) {
   const fin = ys.filter(Number.isFinite);
@@ -522,14 +524,12 @@ function finishAxis(A) {
   A.ticks = ticksFor(A.v, A.lo, A.hi, 4);
   A.lo = Math.min(A.lo, A.ticks[0]); A.hi = Math.max(A.hi, A.ticks[A.ticks.length - 1]);
 }
-/* make both axes put their centre value (0 for anomalies) at the same height */
+/* two anomaly axes: make each symmetric about its centre (0), so the zero lines coincide
+   and each series still fills at least half the height */
 function alignCentres(A, B) {
-  const z = X => (X.c - X.lo) / (X.hi - X.lo);
-  for (let k = 0; k < 2; k++) {
-    const target = Math.max(z(A), z(B));
-    for (const X of [A, B]) if (z(X) < target) X.lo = X.c - target * (X.hi - X.c) / (1 - target);
-    const t2 = Math.min(z(A), z(B));
-    for (const X of [A, B]) if (z(X) > t2 + 1e-9) X.hi = X.c + (X.c - X.lo) * (1 - t2) / t2;
+  for (const X of [A, B]) {
+    const m = Math.max(X.hi - X.c, X.c - X.lo);
+    X.lo = X.c - m; X.hi = X.c + m;
   }
 }
 
@@ -546,7 +546,7 @@ function drawPanelTS(T, sp, G, showX) {
   if (vars.length > 1) vars.forEach((v, k) => {
     const it = document.createElement('span');
     it.className = 'lg';
-    it.innerHTML = `<i class="sw s${k + 1}"></i>`;
+    it.innerHTML = `<i class="sw ${colourOf(v, k)}"></i>`;
     it.append(shortName(v) + (twoAxes ? `${unitText(v)}, ${side(v) ? 'right' : 'left'} axis` : ''));
     T.legend.appendChild(it);
   });
@@ -605,9 +605,10 @@ function drawPanelTS(T, sp, G, showX) {
     if (!Y) return;
     let d = '', pen = false, nPts = 0;
     ys.forEach((y, i) => { if (Number.isFinite(y)) { d += `${pen ? 'L' : 'M'}${X(i).toFixed(1)},${Y(y).toFixed(1)}`; pen = true; nPts++; } else pen = false; });
-    s += `<path class="line s${k + 1}" d="${d}"/>`;
-    if (nPts === 1) ys.forEach((y, i) => { if (Number.isFinite(y)) s += `<circle class="dot s${k + 1}" cx="${X(i)}" cy="${Y(y)}" r="3.5"/>`; });
-    if (Number.isFinite(ys[S.t])) s += `<circle class="dot s${k + 1}" cx="${X(S.t)}" cy="${Y(ys[S.t])}" r="5"/>`;
+    const cl = colourOf(vars[k], k);
+    s += `<path class="line ${cl}" d="${d}"/>`;
+    if (nPts === 1) ys.forEach((y, i) => { if (Number.isFinite(y)) s += `<circle class="dot ${cl}" cx="${X(i)}" cy="${Y(y)}" r="3.5"/>`; });
+    if (Number.isFinite(ys[S.t])) s += `<circle class="dot ${cl}" cx="${X(S.t)}" cy="${Y(ys[S.t])}" r="5"/>`;
   });
   s += `<g class="hov"></g><rect x="${M.l}" y="${M.t}" width="${pw}" height="${ph}" fill="transparent"/>`;
   svg.innerHTML = s;
@@ -625,7 +626,7 @@ function tsHover(G, T, e) {
     const x = U.geom.X(i);
     let s = `<line class="cross" x1="${x}" x2="${x}" y1="${U.geom.M.t}" y2="${U.geom.M.t + U.geom.ph}"/>`;
     U.geom.yss.forEach((ys, k) => {
-      if (U.geom.Ys[k] && Number.isFinite(ys[i])) s += `<circle class="dot s${k + 1}" cx="${x}" cy="${U.geom.Ys[k](ys[i])}" r="4.5"/>`;
+      if (U.geom.Ys[k] && Number.isFinite(ys[i])) s += `<circle class="dot ${colourOf(U.vars[k], k)}" cx="${x}" cy="${U.geom.Ys[k](ys[i])}" r="4.5"/>`;
     });
     h.innerHTML = s;
   }
@@ -633,7 +634,7 @@ function tsHover(G, T, e) {
   tip.textContent = '';
   T.vars.forEach((v, k) => {
     const y = g0.yss[k][i], line = document.createElement('div'), b = document.createElement('b');
-    const sw = document.createElement('i'); sw.className = `sw s${k + 1}`;
+    const sw = document.createElement('i'); sw.className = `sw ${colourOf(v, k)}`;
     b.textContent = Number.isFinite(y) ? fmt(v, toReal(v, y)) + (v.units ? ' ' + v.units : '') : 'No data';
     line.append(sw, shortName(v) + ': ', b);
     tip.appendChild(line);
@@ -679,11 +680,12 @@ const boxText = R => `${latText(R.lat[1]).replace('.0', '')}–${latText(R.lat[0
 function buildRegions(regions) {
   const host = $('regions');
   for (const R of regions) {
+    if (R.timeseries === false) continue;   // outline only (e.g. used by the summary panel)
     const sec = document.createElement('section');
     sec.className = 'tscard';
     sec.innerHTML = '<h2></h2><p class="vdesc"></p><div class="plots"></div>' +
       '<details class="tbl"><summary>Show values as a table</summary><div class="scroll"><table></table></div></details>';
-    sec.querySelector('h2').textContent = `${R.name} region`;
+    sec.querySelector('h2').textContent = R.title || `${R.name} region`;
     sec.querySelector('.vdesc').textContent = R.description ||
       `Area-weighted monthly mean over ${boxText(R)} (the dashed box on the maps), using ocean cells with data.`;
     host.appendChild(sec);
@@ -691,9 +693,143 @@ function buildRegions(regions) {
   }
 }
 
+
+/* ---------- regional summary: period-mean anomalies as grouped bars ----------
+   site.summary = {region, title, description, periods: [{name, from, to, phase}],
+                   charts: [{title, series: [ids]}]} */
+const monthIdx = label => S.m.times.indexOf(label);
+const periodSpan = pd => { const [m0, y0] = pd.from.split(' '), [m1, y1] = pd.to.split(' '); return y0 === y1 ? `${m0}–${m1} ${y1}` : `${pd.from}–${pd.to}`; };
+function summaryStats(Sm) {
+  const cfg = Sm.cfg, R = Sm.R;
+  return cfg.charts.map(ch => {
+    const vars = ch.series.map(byId).filter(Boolean);
+    const rows = cfg.periods.map(pd => {
+      const i0 = monthIdx(pd.from), i1 = monthIdx(pd.to), n = i1 - i0 + 1;
+      return vars.map(v => {
+        const ys = S.data[v.id] ? regionSeries(R, v) : null;
+        if (!ys) return {v, val: null, used: 0, n, loading: true};
+        const vals = ys.slice(i0, i1 + 1).map(y => toReal(v, y)).filter(Number.isFinite);
+        return {v, val: vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null, used: vals.length, n};
+      });
+    });
+    return {title: ch.title, vars, rows};
+  });
+}
+function buildSummary(Sm) {
+  const cfg = Sm.cfg, R = Sm.R;
+  const host = document.createElement('section');
+  host.className = 'tscard';
+  $('summaries').appendChild(host);
+  Sm.host = host;
+  host.innerHTML = '<h2></h2><p class="vdesc"></p><div class="sumgrid"></div>' +
+    '<details class="tbl"><summary>Show values as a table</summary><div class="scroll"><table></table></div></details>';
+  host.querySelector('h2').textContent = cfg.title || `${R.name}: chlorophyll anomalies by period`;
+  host.querySelector('.vdesc').textContent = cfg.description ||
+    `Mean anomaly over each period, averaged over ${boxText(R)} (the dashed box on the maps). Bars appear only for periods with data; paler bars cover only part of their period.`;
+  const grid = host.querySelector('.sumgrid');
+  Sm.charts = cfg.charts.map(() => {
+    const b = document.createElement('div');
+    b.className = 'sumchart';
+    b.innerHTML = '<div class="tshead"><h3></h3><div class="legend"></div></div><div class="fig bars"><svg role="img"></svg><div class="tip" hidden></div></div>';
+    grid.appendChild(b);
+    return {h3: b.querySelector('h3'), legend: b.querySelector('.legend'), svg: b.querySelector('svg'), tip: b.querySelector('.tip'), fig: b.querySelector('.fig')};
+  });
+}
+function drawSummary() { for (const Sm of S.summaries) drawOneSummary(Sm); }
+function drawOneSummary(Sm) {
+  if (!Sm.charts) return;
+  const stats = summaryStats(Sm), periods = Sm.cfg.periods;
+  stats.forEach((st, c) => {
+    const C = Sm.charts[c], svg = C.svg, W = svg.clientWidth, H = svg.clientHeight;
+    const units = st.vars[0] ? st.vars[0].units || '' : '';
+    C.h3.textContent = st.title + (units ? ` (${units})` : '');
+    C.legend.textContent = '';
+    if (st.vars.length > 1) st.vars.forEach((v, k) => {
+      const it = document.createElement('span'); it.className = 'lg';
+      it.innerHTML = `<i class="sq ${colourOf(v, k)}"></i>`; it.append(shortName(v)); C.legend.appendChild(it);
+    });
+    svg.setAttribute('aria-label', `${st.title} by period: bar chart`);
+    if (!W) return;
+    if (st.rows.some(r => r.some(x => x.loading))) { svg.innerHTML = `<text class="empty" x="${W/2}" y="${H/2}" text-anchor="middle">Loading…</text>`; return; }
+    const narrow = W < 460;
+    const M = {l: narrow ? 40 : 46, r: 4, t: 22, b: narrow ? 26 : 44}, pw = W - M.l - M.r, ph = H - M.t - M.b;
+    const vals = st.rows.flat().map(x => x.val).filter(Number.isFinite);
+    let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
+    const pad = (hi - lo || 1) * 0.18; if (lo < 0) lo -= pad; if (hi > 0) hi += pad;
+    const ticks = niceTicks(lo, hi, 4);
+    lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
+    const Y = y => M.t + (1 - (y - lo) / (hi - lo)) * ph;
+    const gw = pw / periods.length, nb = st.vars.length, bw = Math.min(46, (gw - (narrow ? 6 : 18)) / nb);
+    const fmtV = (v, x) => (x > 0 ? '+' : '') + (v.units === '%' ? x.toFixed(1) : Math.abs(x) >= 10 ? x.toFixed(0) : Math.abs(x) >= 1 ? x.toFixed(1) : x.toFixed(3));
+    let s = '';
+    periods.forEach((pd, i) => { if (pd.phase === 'Forecast') s += `<rect class="fcband" x="${M.l + i * gw}" y="${M.t - 18}" width="${gw}" height="${ph + 18}"/>`; });
+    for (const t of ticks) s += `<line class="grid" x1="${M.l}" x2="${M.l + pw}" y1="${Y(t)}" y2="${Y(t)}"/>` +
+      `<text x="${M.l - 8}" y="${Y(t)}" dy="0.32em" text-anchor="end">${esc((t > 0 ? '+' : '') + tickText(t))}</text>`;
+    s += `<line class="axis" x1="${M.l}" x2="${M.l + pw}" y1="${Y(0)}" y2="${Y(0)}"/>`;
+    const hits = [];
+    periods.forEach((pd, i) => {
+      const gx = M.l + i * gw, x0 = gx + (gw - bw * nb) / 2;
+      st.rows[i].forEach((x, k) => {
+        const bx = x0 + k * bw + 1, w = bw - 2;
+        if (!Number.isFinite(x.val)) {
+          hits.push({x: bx, w, y: M.t, h: ph, i, k}); return;
+        }
+        const y0 = Y(0), y1 = Y(x.val), top = Math.min(y0, y1), h = Math.max(1, Math.abs(y1 - y0));
+        const partial = x.used < x.n;   // e.g. a series that ends part-way through the period
+        s += `<rect class="bar ${colourOf(x.v, k)}${partial ? ' partial' : ''}" x="${bx}" y="${top}" width="${w}" height="${h}" rx="3"/>`;
+        const ly = x.val >= 0 ? top - 5 : top + h + 13;
+        s += `<text class="barlab${narrow ? ' sm' : ''}" x="${bx + w / 2}" y="${ly}" text-anchor="middle">${esc(fmtV(x.v, x.val))}</text>`;
+        if (partial) s += `<text class="partlab" x="${bx + w / 2}" y="${ly + (x.val >= 0 ? -13 : 13)}" text-anchor="middle">${x.used} of ${x.n} mo</text>`;
+        hits.push({x: bx, w, y: M.t, h: ph, i, k});
+      });
+      s += narrow
+        ? `<text x="${gx + gw / 2}" y="${M.t + ph + 17}" text-anchor="middle" class="plab sm">${esc(pd.short || pd.name)}</text>`
+        : `<text x="${gx + gw / 2}" y="${M.t + ph + 17}" text-anchor="middle" class="plab">${esc(pd.name)}</text>` +
+          `<text x="${gx + gw / 2}" y="${M.t + ph + 33}" text-anchor="middle">${esc(periodSpan(pd))}</text>`;
+    });
+    const firstFc = periods.findIndex(p => p.phase === 'Forecast');
+    if (firstFc > 0) s += `<text class="fclab" x="${M.l + firstFc * gw + 6}" y="${M.t - 6}">Forecast</text><text class="fclab" x="${M.l + 6}" y="${M.t - 6}">Nowcast</text>`;
+    svg.innerHTML = s + hits.map((h, n) => `<rect class="hit" data-n="${n}" x="${h.x}" y="${h.y}" width="${h.w}" height="${h.h}" fill="transparent"/>`).join('');
+    svg.onpointermove = e => {
+      const t = e.target.closest('.hit');
+      if (!t) { C.tip.hidden = true; return; }
+      const h = hits[+t.dataset.n], x = st.rows[h.i][h.k], pd = periods[h.i];
+      C.tip.textContent = '';
+      const b = document.createElement('b');
+      b.textContent = Number.isFinite(x.val) ? fmtV(x.v, x.val) + (x.v.units ? ' ' + x.v.units : '') : 'No data';
+      const l1 = document.createElement('div'); l1.append(shortName(x.v) + ': ', b);
+      const l2 = document.createElement('div'); l2.className = 'tipfoot';
+      l2.textContent = `${pd.name} · ${pd.from}–${pd.to}` + (Number.isFinite(x.val) && x.used < x.n ? ` · ${x.used} of ${x.n} months` : '');
+      C.tip.append(l1, l2); C.tip.hidden = false;
+      const r = svg.getBoundingClientRect(), tw = C.tip.offsetWidth, px = h.x + h.w / 2;
+      C.tip.style.left = Math.max(0, Math.min(r.width - tw, px - tw / 2)) + 'px';
+      C.tip.style.top = '0px';
+    };
+    svg.onpointerleave = () => { C.tip.hidden = true; };
+  });
+  // table
+  const tb = Sm.host.querySelector('table');
+  tb.textContent = '';
+  const head = tb.insertRow();
+  const th = (t, cl) => { const e = document.createElement('th'); e.textContent = t; if (cl) e.className = cl; head.appendChild(e); };
+  th('Period'); th('Months');
+  stats.forEach(st => st.vars.forEach(v => th(`${shortName(v)} ${st.title.toLowerCase()}${v.units ? ` (${v.units})` : ''}`, 'n')));
+  periods.forEach((pd, i) => {
+    const r = tb.insertRow();
+    r.insertCell().textContent = `${pd.name} (${pd.phase.toLowerCase()})`;
+    r.insertCell().textContent = `${pd.from}–${pd.to}`;
+    stats.forEach(st => st.rows[i].forEach(x => {
+      const c = r.insertCell(); c.className = 'n';
+      c.textContent = Number.isFinite(x.val) ? (x.val > 0 ? '+' : '') + x.val.toFixed(x.v.units === '%' || Math.abs(x.val) >= 1 ? 1 : 3) +
+        (x.used < x.n ? ` (${x.used} of ${x.n} months)` : '') : '–';
+    }));
+  });
+}
+
 /* region outlines on a map */
 function drawRegions(ctx, pw, ph) {
   for (const R of S.regions) {
+    if (R.show_on_map === false) continue;
     const [s, n] = R.lat, [w, e] = R.lon;
     const y0 = PAD.t + latToY(n, ph), y1 = PAD.t + latToY(s, ph);
     const width = ((((e - w) % 360) + 360) % 360) / S.span * pw;
@@ -828,6 +964,19 @@ async function init() {
   S.regions = (Array.isArray(site.regions) ? site.regions : []).filter(R =>
     R && R.name && Array.isArray(R.lat) && Array.isArray(R.lon) && R.lat.length === 2 && R.lon.length === 2);
   buildRegions(S.regions);
+  const sums = Array.isArray(site.summary) ? site.summary : site.summary ? [site.summary] : [];
+  S.summaries = [];
+  for (const cfg of sums) {
+    if (!Array.isArray(cfg.periods) || !Array.isArray(cfg.charts)) continue;
+    const R = S.regions.find(r => r.name === cfg.region) || S.regions[0];
+    cfg.periods = cfg.periods.filter(p => monthIdx(p.from) >= 0 && monthIdx(p.to) >= monthIdx(p.from));
+    if (!R || !cfg.periods.length) continue;
+    const Sm = {cfg, R};
+    buildSummary(Sm);
+    S.summaries.push(Sm);
+  }
+  const need = [...new Set(S.summaries.flatMap(Sm => Sm.cfg.charts.flatMap(c => c.series)))].map(byId).filter(Boolean);
+  Promise.all(need.map(v => load(v))).then(drawSummary).catch(() => {});
   updateTSText();
   await Promise.all(S.panels.map(P => setPanelVar(P, P.v)));
   loadTS();
@@ -853,11 +1002,12 @@ document.addEventListener('keydown', e => {
   }
 });
 const ro = new ResizeObserver(() => {
+  if (S.m) drawSummary();
   if (!S.m) return;
   sizeMaps(); redrawMaps(); drawTS();
   for (const P of S.panels) if (P.lut) drawColourbar(P);
 });
-ro.observe($('maps')); ro.observe($('tsplots')); ro.observe($('regions'));
+ro.observe($('maps')); ro.observe($('tsplots')); ro.observe($('regions')); ro.observe($('summaries'));
 const retheme = () => {
   if (!S.m) return;
   readColours();
