@@ -165,3 +165,5 @@ td.n,th.n{text-align:right}
 .bars .plab.sm{font-size:11px}
 .bars .bar.partial{opacity:.45}
 .bars .partlab{fill:var(--ink2);font-size:11px}
+#technote{margin-top:22px}
+#technote[hidden]{display:none}

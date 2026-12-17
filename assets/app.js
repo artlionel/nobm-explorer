@@ -725,7 +725,7 @@ function buildSummary(Sm) {
     '<details class="tbl"><summary>Show values as a table</summary><div class="scroll"><table></table></div></details>';
   host.querySelector('h2').textContent = cfg.title || `${R.name}: chlorophyll anomalies by period`;
   host.querySelector('.vdesc').textContent = cfg.description ||
-    `Mean anomaly over each period, averaged over ${boxText(R)} (the dashed box on the maps). Bars appear only for periods with data; paler bars cover only part of their period.`;
+    `Mean anomaly over each period, averaged over ${boxText(R)} (the dashed box on the maps).`;
   const grid = host.querySelector('.sumgrid');
   Sm.charts = cfg.charts.map(() => {
     const b = document.createElement('div');
@@ -897,6 +897,7 @@ async function init() {
   });
   $('demo').hidden = !site.demo;
   $('about').textContent = site.about || '';
+  if (site.technical_note) { $('technote-text').textContent = site.technical_note; $('technote').hidden = false; }
   const authors = Array.isArray(site.authors) && site.authors.length ? site.authors
                 : site.author ? [{name: site.author, url: site.author_url}] : [];
   const by = $('byline');
